@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="hero-bg-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+  </div>
+  <div class="container">
+    <div class="row align-items-center min-vh-75">
+      <div class="col-lg-6" data-aos="fade-right">
+        <div class="hero-badge mb-3"><i class="bi bi-lightning-fill me-2"></i>AI-Powered Risk Assessment</div>
+        <h1 class="hero-title">Smart Loan Decisions with <span class="text-gradient">Explainable AI</span></h1>
+        <p class="hero-subtitle">LoanSense uses machine learning to predict loan approval probability with full transparency. Know exactly why a decision was made.</p>
+        <div class="hero-actions mt-4">
+          {% if current_user.is_authenticated %}
+          <a href="{{ url_for('prediction.predict') }}" class="btn btn-primary btn-lg px-5 me-3">
+            <i class="bi bi-lightning me-2"></i>Make Prediction
+          </a>
+          <a href="/dashboard" class="btn btn-outline-primary btn-lg px-4">
+            <i class="bi bi-grid me-2"></i>Dashboard
+          </a>
+          {% else %}
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-5 me-3">
+            <i class="bi bi-rocket me-2"></i>Get Started Free
+          </a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-lg px-4">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Login
+          </a>
+          {% endif %}
+        </div>
+        <div class="hero-stats mt-5 d-flex gap-4 flex-wrap">
+          <div class="hero-stat">
+            <div class="hero-stat-num" data-count="{{ total_predictions }}">0</div>
+            <div class="hero-stat-label">Predictions Made</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-num" data-count="{{ total_users }}">0</div>
+            <div class="hero-stat-label">Active Users</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-num" data-count="{{ approval_rate }}" data-suffix="%">0</div>
+            <div class="hero-stat-label">Avg Approval Rate</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 d-none d-lg-block" data-aos="fade-left">
+        <div class="hero-card-stack">
+          <div class="hero-card hero-card-main">
+            <div class="hc-header">
+              <div class="hc-icon approved"><i class="bi bi-check-circle-fill"></i></div>
+              <div>
+                <div class="hc-label">Loan Status</div>
+                <div class="hc-value text-success">Approved</div>
+              </div>
+              <div class="ms-auto">
+                <div class="hc-prob">87.3%</div>
+                <div class="hc-prob-label">Confidence</div>
+              </div>
+            </div>
+            <div class="hc-progress mt-3">
+              <div class="progress" style="height:8px;">
+                <div class="progress-bar bg-success" style="width:87%"></div>
+              </div>
+            </div>
+            <div class="hc-factors mt-3">
+              <div class="hc-factor-title">Top Factors</div>
+              <div class="hc-factor"><span>Credit History</span><span class="badge bg-success">+42%</span></div>
+              <div class="hc-factor"><span>Income Level</span><span class="badge bg-success">+28%</span></div>
+              <div class="hc-factor"><span>Loan Amount</span><span class="badge bg-warning text-dark">-15%</span></div>
+            </div>
+          </div>
+          <div class="hero-card hero-card-secondary">
+            <i class="bi bi-shield-check text-primary fs-2"></i>
+            <div class="mt-2 fw-semibold">Risk Level</div>
+            <div class="risk-badge low">LOW RISK</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section py-5">
+  <div class="container">
+    <div class="text-center mb-5" data-aos="fade-up">
+      <div class="section-badge">Features</div>
+      <h2 class="section-title">Why Choose <span class="text-gradient">LoanSense?</span></h2>
+      <p class="section-subtitle">Built with production-grade ML and full explainability</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="feature-card">
+          <div class="feature-icon" style="background:linear-gradient(135deg,#4361ee,#7209b7)">
+            <i class="bi bi-lightning-fill"></i>
+          </div>
+          <h5>Instant Prediction</h5>
+          <p>Get loan approval predictions in under 2 seconds with real-time probability scoring.</p>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+        <div class="feature-card">
+          <div class="feature-icon" style="background:linear-gradient(135deg,#7209b7,#f72585)">
+            <i class="bi bi-eye-fill"></i>
+          </div>
+          <h5>SHAP Explainability</h5>
+          <p>Understand every decision with SHAP analysis showing which factors drove the outcome.</p>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+        <div class="feature-card">
+          <div class="feature-icon" style="background:linear-gradient(135deg,#4cc9f0,#4361ee)">
+            <i class="bi bi-shield-check-fill"></i>
+          </div>
+          <h5>5 ML Models</h5>
+          <p>Logistic Regression, Decision Tree, Random Forest, SVM, and XGBoost compared head-to-head.</p>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="feature-card">
+          <div class="feature-icon" style="background:linear-gradient(135deg,#f72585,#ff9e00)">
+            <i class="bi bi-graph-up-arrow"></i>
+          </div>
+          <h5>Business Cost Analysis</h5>
+          <p>Models evaluated on real business cost metrics, not just accuracy scores.</p>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+        <div class="feature-card">
+          <div class="feature-icon" style="background:linear-gradient(135deg,#06d6a0,#4cc9f0)">
+            <i class="bi bi-file-earmark-pdf-fill"></i>
+          </div>
+          <h5>PDF Reports</h5>
+          <p>Download detailed prediction reports with SHAP charts and plain-English explanations.</p>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+        <div class="feature-card">
+          <div class="feature-icon" style="background:linear-gradient(135deg,#ff9e00,#f72585)">
+            <i class="bi bi-radar"></i>
+          </div>
+          <h5>Drift Detection</h5>
+          <p>Automatically detects when input values are unusual compared to training data.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="how-section py-5">
+  <div class="container">
+    <div class="text-center mb-5" data-aos="fade-up">
+      <div class="section-badge">Process</div>
+      <h2 class="section-title">How It <span class="text-gradient">Works</span></h2>
+    </div>
+    <div class="row g-4 align-items-center">
+      <div class="col-md-3" data-aos="fade-up" data-aos-delay="100">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <i class="bi bi-person-fill fs-2 text-primary mb-3"></i>
+          <h6>Enter Details</h6>
+          <p class="text-muted small">Fill in applicant income, credit history, loan amount and other details.</p>
+        </div>
+      </div>
+      <div class="col-md-1 d-none d-md-flex justify-content-center" data-aos="fade-up" data-aos-delay="150">
+        <i class="bi bi-arrow-right fs-3 text-muted"></i>
+      </div>
+      <div class="col-md-3" data-aos="fade-up" data-aos-delay="200">
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <i class="bi bi-cpu-fill fs-2 text-primary mb-3"></i>
+          <h6>ML Processing</h6>
+          <p class="text-muted small">Our best-performing model analyzes your data with SHAP explainability.</p>
+        </div>
+      </div>
+      <div class="col-md-1 d-none d-md-flex justify-content-center" data-aos="fade-up" data-aos-delay="250">
+        <i class="bi bi-arrow-right fs-3 text-muted"></i>
+      </div>
+      <div class="col-md-3" data-aos="fade-up" data-aos-delay="300">
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <i class="bi bi-check2-circle fs-2 text-success mb-3"></i>
+          <h6>Get Results</h6>
+          <p class="text-muted small">Receive approval status, probability score, risk level, and full explanation.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+{% if not current_user.is_authenticated %}
+<section class="cta-section py-5" data-aos="fade-up">
+  <div class="container">
+    <div class="cta-card text-center">
+      <h2 class="mb-3">Ready to assess loan risk with AI?</h2>
+      <p class="text-muted mb-4">Create a free account and make your first prediction in under a minute.</p>
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-5">
+        <i class="bi bi-rocket me-2"></i>Start for Free
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Animated counters
+document.querySelectorAll('[data-count]').forEach(el => {
+  const target = parseFloat(el.dataset.count);
+  const suffix = el.dataset.suffix || '';
+  const duration = 2000;
+  const step = target / (duration / 16);
+  let current = 0;
+  const timer = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.textContent = Math.round(current) + suffix;
+    if (current >= target) clearInterval(timer);
+  }, 16);
+});
+</script>
+{% endblock %}

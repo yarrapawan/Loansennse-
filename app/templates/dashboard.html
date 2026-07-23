@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Analytics Dashboard{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container-fluid px-4">
+    <div class="text-center mb-4" data-aos="fade-up">
+      <div class="section-badge">Analytics</div>
+      <h2 class="section-title">Analytics <span class="text-gradient">Dashboard</span></h2>
+    </div>
+    <!-- Tab Navigation -->
+    <ul class="nav nav-pills justify-content-center mb-4 dashboard-tabs" id="dashTabs">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab1"><i class="bi bi-database me-2"></i>Dataset Overview</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab2"><i class="bi bi-bar-chart me-2"></i>Model Comparison</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab3"><i class="bi bi-graph-up me-2"></i>Prediction Analytics</button></li>
+    </ul>
+    <div class="tab-content">
+      <!-- Tab 1: Dataset Overview -->
+      <div class="tab-pane fade show active" id="tab1">
+        <div class="row g-4">
+          <div class="col-md-6"><div class="chart-card"><h6>Class Distribution</h6><canvas id="classDistChart"></canvas></div></div>
+          <div class="col-md-6"><div class="chart-card"><h6>Income Distribution by Status</h6><canvas id="incomeChart"></canvas></div></div>
+          <div class="col-md-6"><div class="chart-card"><h6>SMOTE: Before vs After</h6><canvas id="smoteChart"></canvas></div></div>
+          <div class="col-md-6"><div class="chart-card"><h6>SHAP Global Feature Importance</h6>
+            <img src="{{ url_for('static', filename='plots/shap_summary.png') }}" class="img-fluid rounded" alt="SHAP Summary" onerror="this.parentElement.innerHTML='<p class=text-muted text-center py-4>SHAP plot not yet generated. Run train.py first.</p>'"/>
+          </div></div>
+        </div>
+      </div>
+      <!-- Tab 2: Model Comparison -->
+      <div class="tab-pane fade" id="tab2">
+        <div class="row g-4">
+          <div class="col-lg-6"><div class="chart-card"><h6>Radar: All Models vs All Metrics</h6><canvas id="radarChart2"></canvas></div></div>
+          <div class="col-lg-6"><div class="chart-card"><h6>Business Cost Comparison</h6><canvas id="bizCostChart"></canvas></div></div>
+          <div class="col-12"><div class="chart-card"><h6>All Metrics Side-by-Side</h6><canvas id="groupedBar"></canvas></div></div>
+        </div>
+      </div>
+      <!-- Tab 3: Prediction Analytics -->
+      <div class="tab-pane fade" id="tab3">
+        <div class="row g-4">
+          <div class="col-md-6"><div class="chart-card"><h6>Risk Level Distribution</h6><canvas id="riskDonut"></canvas></div></div>
+          <div class="col-md-6"><div class="chart-card"><h6>Approval vs Rejection Trend</h6><canvas id="trendLine"></canvas></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  initDashboardCharts();
+});
+</script>
+{% endblock %}

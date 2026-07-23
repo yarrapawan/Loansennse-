@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5" data-aos="fade-up">
+      <div class="section-badge">About</div>
+      <h2 class="section-title">About <span class="text-gradient">LoanSense</span></h2>
+      <p class="text-muted col-lg-7 mx-auto">An explainable ML-powered loan risk assessment system built as a full-stack ML capstone project.</p>
+    </div>
+    <div class="row g-4 align-items-center mb-5">
+      <div class="col-lg-6" data-aos="fade-right">
+        <h4 class="mb-3">What is LoanSense?</h4>
+        <p>LoanSense is a production-grade full-stack web application that predicts loan approval status using machine learning. Unlike traditional black-box models, every prediction comes with a full SHAP-powered explanation of which factors influenced the decision.</p>
+        <p>Built with Flask, scikit-learn, and XGBoost, the system trains and compares 5 ML classifiers with hyperparameter tuning, handles class imbalance with SMOTE, and selects the best model by F1-Score on the rejection class rather than just accuracy.</p>
+        <div class="row g-3 mt-2">
+          <div class="col-6"><div class="about-stat"><div class="about-stat-num">5</div><div class="text-muted small">ML Models</div></div></div>
+          <div class="col-6"><div class="about-stat"><div class="about-stat-num">6</div><div class="text-muted small">Evaluation Metrics</div></div></div>
+          <div class="col-6"><div class="about-stat"><div class="about-stat-num">614</div><div class="text-muted small">Training Samples</div></div></div>
+          <div class="col-6"><div class="about-stat"><div class="about-stat-num">100%</div><div class="text-muted small">Explainable</div></div></div>
+        </div>
+      </div>
+      <div class="col-lg-6" data-aos="fade-left">
+        <div class="tech-stack-card">
+          <h6 class="mb-3">Technology Stack</h6>
+          <div class="tech-badges">
+            <span class="tech-badge">Flask</span><span class="tech-badge">Python</span>
+            <span class="tech-badge">scikit-learn</span><span class="tech-badge">XGBoost</span>
+            <span class="tech-badge">SHAP</span><span class="tech-badge">SMOTE</span>
+            <span class="tech-badge">SQLite</span><span class="tech-badge">Bootstrap 5</span>
+            <span class="tech-badge">Chart.js</span><span class="tech-badge">JWT</span>
+            <span class="tech-badge">ReportLab</span><span class="tech-badge">pandas</span>
+          </div>
+          <div class="alert alert-warning mt-3 small">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Disclaimer:</strong> This system is trained on 614 rows from the Kaggle Loan Prediction Dataset (India, 2013). It is intended for educational and demonstration purposes only. It should not be used for real credit decisions.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

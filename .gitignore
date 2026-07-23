@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Flask / App
+instance/
+*.db
+*.sqlite3
+.env
+
+# ML Models (large files)
+ml/saved_models/*.pkl
+
+# Uploads
+data/uploaded_data.csv
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Logs
+*.log

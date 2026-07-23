@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}Result — {{ result }}{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+
+        <!-- ── Drift Warning ── -->
+        {% if has_drift %}
+        <div class="alert alert-warning d-flex align-items-start mb-4" data-aos="fade-down">
+          <i class="bi bi-exclamation-triangle-fill fs-4 me-3 mt-1 flex-shrink-0"></i>
+          <div>
+            <strong>Data Drift Warning</strong><br>
+            <small>The following input values are unusual compared to training data:
+            <strong>{{ drift_features | join(', ') }}</strong>. Prediction confidence may be reduced.</small>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- ── Main Result Card ── -->
+        <div class="result-card {% if result == 'Approved' %}result-approved{% else %}result-rejected{% endif %}" data-aos="zoom-in">
+          <div class="result-icon">
+            {% if result == 'Approved' %}
+            <i class="bi bi-check-circle-fill"></i>
+            {% else %}
+            <i class="bi bi-x-circle-fill"></i>
+            {% endif %}
+          </div>
+          <h2 class="result-title">Loan {{ result }}</h2>
+          <p class="text-muted mb-0">Applicant: <strong>{{ applicant_name }}</strong> &nbsp;|&nbsp;
+             Loan Type: <strong>{{ loan_type }}</strong> &nbsp;|&nbsp;
+             Amount: <strong>{{ loan_amount }}</strong></p>
+          <p class="text-muted small mt-1">Decision Engine: ML Model ({{ model_name }}) + Business Rules</p>
+
+          <!-- Metrics Row -->
+          <div class="row g-3 mt-3">
+            <!-- Probability Circle -->
+            <div class="col-md-4">
+              <div class="result-metric-card">
+                <div class="rmc-label">Approval Probability</div>
+                <div class="prob-circle" data-prob="{{ probability }}">
+                  <svg viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="40" class="prob-bg"/>
+                    <circle cx="50" cy="50" r="40" class="prob-fill" id="probCircle"
+                      stroke-dasharray="0 251.2"
+                      stroke="{% if result == 'Approved' %}#22c55e{% else %}#ef4444{% endif %}"/>
+                  </svg>
+                  <div class="prob-text">{{ probability }}%</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Risk Level -->
+            <div class="col-md-4">
+              <div class="result-metric-card">
+                <div class="rmc-label">Risk Level</div>
+                <div class="risk-display risk-{{ risk_level | lower }}">
+                  <i class="bi bi-{% if risk_level == 'Low' %}shield-check{% elif risk_level == 'Medium' %}shield-exclamation{% else %}shield-x{% endif %} fs-2"></i>
+                  <div class="risk-label">{{ risk_level }} Risk</div>
+                  <div class="risk-desc">
+                    {% if risk_level == 'Low' %}Above 75% probability
+                    {% elif risk_level == 'Medium' %}50–75% probability
+                    {% else %}Below 50% probability{% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- FOIR / EMI Card -->
+            <div class="col-md-4">
+              <div class="result-metric-card">
+                <div class="rmc-label">EMI Affordability (FOIR)</div>
+                {% if foir_info %}
+                <div class="text-center mt-2">
+                  <div class="foir-value text-{{ foir_info.foir_color }}">{{ foir_info.foir }}%</div>
+                  <div class="small text-muted">FOIR — {{ foir_info.foir_status }}</div>
+                  <div class="progress mt-2" style="height:8px;">
+                    <div class="progress-bar bg-{{ foir_info.foir_color }}"
+                         style="width:{{ [foir_info.foir, 100] | min }}%"></div>
+                  </div>
+                  <div class="small text-muted mt-1">
+                    EMI: Rs. {{ "{:,}".format(foir_info.monthly_emi) }}/month<br>
+                    Income: Rs. {{ "{:,}".format(foir_info.total_income) }}/month
+                  </div>
+                  <div class="small text-muted">Max allowed FOIR: 50%</div>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Business Rule Rejection Reasons ── -->
+        {% if rule_reasons %}
+        <div class="rule-card rule-rejected mt-4" data-aos="fade-up">
+          <h5><i class="bi bi-x-circle-fill text-danger me-2"></i>Why This Application Was Rejected</h5>
+          <p class="text-muted small mb-3">The following business rules flagged this application as ineligible:</p>
+          {% for reason in rule_reasons %}
+          <div class="rule-reason">
+            <i class="bi bi-dash-circle text-danger me-2 flex-shrink-0"></i>
+            <span>{{ reason }}</span>
+          </div>
+          {% endfor %}
+          <div class="mt-3 pt-3 border-top">
+            <p class="small text-muted mb-0">
+              <i class="bi bi-lightbulb text-warning me-1"></i>
+              <strong>What you can do:</strong> Increase co-applicant income, reduce loan amount,
+              extend loan tenure, improve credit score, or apply after gaining stable employment.
+            </p>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- ── Business Rule Warnings ── -->
+        {% if rule_warnings %}
+        <div class="rule-card rule-warning mt-4" data-aos="fade-up">
+          <h5><i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Important Advisory Notes</h5>
+          {% for warning in rule_warnings %}
+          <div class="rule-reason">
+            <i class="bi bi-exclamation-circle text-warning me-2 flex-shrink-0"></i>
+            <span>{{ warning }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- ── SHAP Explanation ── -->
+        {% if chart_b64 %}
+        <div class="shap-card mt-4" data-aos="fade-up">
+          <h5><i class="bi bi-bar-chart-horizontal me-2 text-primary"></i>ML Model Decision Factors (SHAP)</h5>
+          <p class="text-muted small">These factors show what the ML model considered. Business rules may have overridden the ML result.</p>
+          <img src="data:image/png;base64,{{ chart_b64 }}" class="img-fluid rounded" alt="SHAP Chart"/>
+          {% if explanation %}
+          <div class="shap-explanation mt-3">
+            <i class="bi bi-info-circle text-primary me-2"></i>{{ explanation }}
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- ── Application Summary ── -->
+        <div class="summary-card mt-4" data-aos="fade-up">
+          <h5 class="mb-3"><i class="bi bi-list-check me-2 text-primary"></i>Complete Application Summary</h5>
+          <div class="row g-2">
+            {% for key, val in display_inputs.items() %}
+            <div class="col-6 col-md-4">
+              <div class="summary-item">
+                <div class="summary-label">{{ key }}</div>
+                <div class="summary-value {% if '✗' in val|string %}text-danger{% elif '✓' in val|string %}text-success{% endif %}">
+                  {{ val }}
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- ── Action Buttons ── -->
+        <div class="d-flex gap-3 mt-4 flex-wrap" data-aos="fade-up">
+          <a href="{{ url_for('prediction.download_report', pred_id=prediction_id) }}"
+             class="btn btn-success">
+            <i class="bi bi-file-earmark-pdf me-2"></i>Download PDF Report
+          </a>
+          <a href="{{ url_for('prediction.predict') }}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left me-2"></i>New Application
+          </a>
+          <a href="{{ url_for('prediction.history') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-clock-history me-2"></i>My History
+          </a>
+        </div>
+
+        <!-- ── Disclaimer ── -->
+        <div class="alert alert-light border mt-4 small text-muted" data-aos="fade-up">
+          <i class="bi bi-shield-check me-2 text-primary"></i>
+          <strong>Disclaimer:</strong> This prediction is generated by a machine learning model
+          combined with standard banking business rules, for educational and demonstration purposes only.
+          It does not constitute an actual financial or credit decision. Always consult a qualified
+          financial advisor or bank before making any lending decisions.
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Animate probability circle on load
+const probCircle = document.getElementById('probCircle');
+const prob = parseFloat(document.querySelector('[data-prob]')?.dataset.prob || 0);
+if (probCircle) {
+  const circumference = 2 * Math.PI * 40;
+  const dash = (prob / 100) * circumference;
+  setTimeout(() => {
+    probCircle.style.transition = 'stroke-dasharray 1.3s ease';
+    probCircle.setAttribute('stroke-dasharray', `${dash} ${circumference}`);
+  }, 400);
+}
+</script>
+{% endblock %}

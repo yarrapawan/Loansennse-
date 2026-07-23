@@ -1,0 +1,920 @@
+{% extends "base.html" %}
+{% block title %}Loan Application{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5" data-aos="fade-up">
+      <div class="section-badge">Loan Application</div>
+      <h2 class="section-title">Complete <span class="text-gradient">Loan Application</span></h2>
+      <p class="text-muted">Fill all sections carefully. All fields marked <span class="text-danger">*</span> are required.</p>
+    </div>
+
+    {% if model_not_ready %}
+    <div class="alert alert-warning text-center p-4">
+      <i class="bi bi-exclamation-triangle fs-2 d-block mb-2"></i>
+      <h5>Model Not Ready</h5>
+      <p class="mb-0">Please run <code>python ml/train.py</code> first to train the model.</p>
+    </div>
+    {% else %}
+
+    <!-- Progress Steps -->
+    <div class="step-progress mb-5" data-aos="fade-up">
+      <div class="step-item active" id="step-indicator-1">
+        <div class="step-circle">1</div>
+        <div class="step-label">Personal</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item" id="step-indicator-2">
+        <div class="step-circle">2</div>
+        <div class="step-label">Address</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item" id="step-indicator-3">
+        <div class="step-circle">3</div>
+        <div class="step-label">Employment</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item" id="step-indicator-4">
+        <div class="step-circle">4</div>
+        <div class="step-label">Income</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item" id="step-indicator-5">
+        <div class="step-circle">5</div>
+        <div class="step-label">Loan</div>
+      </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('prediction.predict') }}" id="predictForm" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
+      <!-- ══════════════════════════════════════════ -->
+      <!-- SECTION 1: PERSONAL DETAILS               -->
+      <!-- ══════════════════════════════════════════ -->
+      <div class="form-section" id="section-1">
+        <div class="predict-card" data-aos="fade-up">
+          <div class="form-section-title">
+            <i class="bi bi-person-vcard me-2"></i>Section 1 — Personal Details
+          </div>
+          <div class="row g-3">
+
+            <div class="col-md-6">
+              <label class="form-label">Full Name <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                <input type="text" name="full_name" class="form-control"
+                       placeholder="As per PAN Card" required maxlength="150"
+                       pattern="[A-Za-z\s]+" title="Only letters and spaces"/>
+              </div>
+              <div class="form-text">Enter name exactly as on PAN Card</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">PAN Card Number <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-credit-card-2-front"></i></span>
+                <input type="text" name="pan_number" class="form-control"
+                       placeholder="ABCDE1234F" required maxlength="10" minlength="10"
+                       style="text-transform:uppercase"
+                       pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}"
+                       title="Format: ABCDE1234F (5 letters, 4 digits, 1 letter)"/>
+              </div>
+              <div class="form-text">Format: ABCDE1234F</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Aadhaar Number <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-fingerprint"></i></span>
+                <input type="text" name="aadhaar_number" class="form-control"
+                       placeholder="XXXX XXXX XXXX" required maxlength="14"
+                       pattern="\d{4}\s?\d{4}\s?\d{4}"
+                       title="12-digit Aadhaar number"
+                       id="aadhaarInput"/>
+              </div>
+              <div class="form-text">Only last 4 digits will be stored for security</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Date of Birth <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-calendar3"></i></span>
+                <input type="date" name="date_of_birth" class="form-control"
+                       required id="dobInput"
+                       max="{{ now.strftime('%Y-%m-%d') if now else '2006-01-01' }}"/>
+              </div>
+              <div class="form-text">Must be 18 years or older</div>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Gender <span class="text-danger">*</span></label>
+              <select name="gender" class="form-select" required>
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Marital Status <span class="text-danger">*</span></label>
+              <select name="married" class="form-select" required>
+                <option value="">Select Status</option>
+                <option value="Yes">Married</option>
+                <option value="No">Single / Unmarried</option>
+                <option value="No">Divorced</option>
+                <option value="No">Widowed</option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Nationality</label>
+              <select name="nationality" class="form-select">
+                <option value="Indian" selected>Indian</option>
+                <option value="NRI">NRI</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Father's / Spouse's Name <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-people"></i></span>
+                <input type="text" name="father_spouse_name" class="form-control"
+                       placeholder="Full name" required maxlength="150"/>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Mobile Number <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text">+91</span>
+                <input type="tel" name="mobile_number" class="form-control"
+                       placeholder="9876543210" required maxlength="10" minlength="10"
+                       pattern="[6-9][0-9]{9}"
+                       title="Valid 10-digit Indian mobile number"/>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Number of Dependents <span class="text-danger">*</span></label>
+              <select name="dependents" class="form-select" required>
+                <option value="">Select</option>
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3+">3 or more</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Education Qualification <span class="text-danger">*</span></label>
+              <select name="education" class="form-select" required>
+                <option value="">Select Qualification</option>
+                <option value="Graduate">Graduate (B.A / B.Sc / B.Com / B.Tech)</option>
+                <option value="Graduate">Post Graduate (M.A / M.Sc / MBA / M.Tech)</option>
+                <option value="Graduate">Professional (CA / Doctor / Lawyer)</option>
+                <option value="Not Graduate">HSC / 12th Pass</option>
+                <option value="Not Graduate">SSC / 10th Pass</option>
+                <option value="Not Graduate">Below 10th</option>
+              </select>
+            </div>
+
+          </div>
+
+          <div class="d-flex justify-content-end mt-4">
+            <button type="button" class="btn btn-primary px-4" onclick="nextSection(1)">
+              Next: Address Details <i class="bi bi-arrow-right ms-2"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════ -->
+      <!-- SECTION 2: ADDRESS DETAILS                -->
+      <!-- ══════════════════════════════════════════ -->
+      <div class="form-section d-none" id="section-2">
+        <div class="predict-card" data-aos="fade-up">
+          <div class="form-section-title">
+            <i class="bi bi-geo-alt me-2"></i>Section 2 — Address Details
+          </div>
+          <div class="row g-3">
+
+            <div class="col-12">
+              <label class="form-label">Current Residential Address <span class="text-danger">*</span></label>
+              <textarea name="current_address" class="form-control" rows="2"
+                        placeholder="House/Flat No., Street, Area, Locality"
+                        required maxlength="300"></textarea>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">City <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-building"></i></span>
+                <input type="text" name="city" class="form-control"
+                       placeholder="e.g. Chennai" required maxlength="100"/>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">State <span class="text-danger">*</span></label>
+              <select name="state" class="form-select" required>
+                <option value="">Select State</option>
+                <option>Andhra Pradesh</option><option>Arunachal Pradesh</option>
+                <option>Assam</option><option>Bihar</option><option>Chhattisgarh</option>
+                <option>Goa</option><option>Gujarat</option><option>Haryana</option>
+                <option>Himachal Pradesh</option><option>Jharkhand</option>
+                <option>Karnataka</option><option>Kerala</option>
+                <option>Madhya Pradesh</option><option>Maharashtra</option>
+                <option>Manipur</option><option>Meghalaya</option><option>Mizoram</option>
+                <option>Nagaland</option><option>Odisha</option><option>Punjab</option>
+                <option>Rajasthan</option><option>Sikkim</option>
+                <option selected>Tamil Nadu</option>
+                <option>Telangana</option><option>Tripura</option>
+                <option>Uttar Pradesh</option><option>Uttarakhand</option>
+                <option>West Bengal</option>
+                <option>Delhi (NCT)</option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">PIN Code <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-mailbox"></i></span>
+                <input type="text" name="pin_code" class="form-control"
+                       placeholder="620001" required maxlength="6" minlength="6"
+                       pattern="[0-9]{6}" title="6-digit PIN code"/>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Years at Current Address <span class="text-danger">*</span></label>
+              <select name="years_at_address" class="form-select" required>
+                <option value="">Select</option>
+                <option value="0">Less than 1 year</option>
+                <option value="1">1–2 years</option>
+                <option value="3">3–5 years</option>
+                <option value="6">6–10 years</option>
+                <option value="11">More than 10 years</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Residence Type <span class="text-danger">*</span></label>
+              <select name="residence_type" class="form-select" required>
+                <option value="">Select</option>
+                <option value="Own">Own Property</option>
+                <option value="Rented">Rented</option>
+                <option value="Family">Family Owned</option>
+                <option value="Company">Company Provided</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Property Area Type <span class="text-danger">*</span></label>
+              <select name="property_area" class="form-select" required>
+                <option value="">Select Area Type</option>
+                <option value="Urban">Urban (Metro / Tier 1 City)</option>
+                <option value="Semiurban">Semiurban (Tier 2 / Tier 3 City)</option>
+                <option value="Rural">Rural (Village / Town)</option>
+              </select>
+            </div>
+
+          </div>
+
+          <div class="d-flex justify-content-between mt-4">
+            <button type="button" class="btn btn-outline-secondary px-4" onclick="prevSection(2)">
+              <i class="bi bi-arrow-left me-2"></i>Back
+            </button>
+            <button type="button" class="btn btn-primary px-4" onclick="nextSection(2)">
+              Next: Employment <i class="bi bi-arrow-right ms-2"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════ -->
+      <!-- SECTION 3: EMPLOYMENT DETAILS             -->
+      <!-- ══════════════════════════════════════════ -->
+      <div class="form-section d-none" id="section-3">
+        <div class="predict-card" data-aos="fade-up">
+          <div class="form-section-title">
+            <i class="bi bi-briefcase me-2"></i>Section 3 — Employment Details
+          </div>
+          <div class="row g-3">
+
+            <!-- STEP A: Select Employment Status -->
+            <div class="col-12">
+              <label class="form-label fw-bold">What is your current employment status? <span class="text-danger">*</span></label>
+              <div class="emp-status-grid">
+                <div class="emp-status-card" onclick="selectEmpStatus(this,'salaried','No')">
+                  <i class="bi bi-building"></i>
+                  <div class="emp-status-label">Salaried</div>
+                  <div class="emp-status-sub">Private / MNC</div>
+                </div>
+                <div class="emp-status-card" onclick="selectEmpStatus(this,'government','No')">
+                  <i class="bi bi-bank"></i>
+                  <div class="emp-status-label">Government</div>
+                  <div class="emp-status-sub">Govt / PSU / Defence</div>
+                </div>
+                <div class="emp-status-card" onclick="selectEmpStatus(this,'self_employed','Yes')">
+                  <i class="bi bi-person-workspace"></i>
+                  <div class="emp-status-label">Self Employed</div>
+                  <div class="emp-status-sub">Freelancer / Consultant</div>
+                </div>
+                <div class="emp-status-card" onclick="selectEmpStatus(this,'business','Yes')">
+                  <i class="bi bi-shop"></i>
+                  <div class="emp-status-label">Business Owner</div>
+                  <div class="emp-status-sub">Shop / Company / Firm</div>
+                </div>
+                <div class="emp-status-card" onclick="selectEmpStatus(this,'professional','Yes')">
+                  <i class="bi bi-briefcase-fill"></i>
+                  <div class="emp-status-label">Professional</div>
+                  <div class="emp-status-sub">Doctor / CA / Lawyer</div>
+                </div>
+                <div class="emp-status-card" onclick="selectEmpStatus(this,'agriculture','Yes')">
+                  <i class="bi bi-flower1"></i>
+                  <div class="emp-status-label">Agriculture</div>
+                  <div class="emp-status-sub">Farmer / Dairy / Poultry</div>
+                </div>
+                <div class="emp-status-card" onclick="selectEmpStatus(this,'retired','No')">
+                  <i class="bi bi-person-check"></i>
+                  <div class="emp-status-label">Retired</div>
+                  <div class="emp-status-sub">Pension income</div>
+                </div>
+                <div class="emp-status-card" onclick="selectEmpStatus(this,'homemaker','No')">
+                  <i class="bi bi-house-heart"></i>
+                  <div class="emp-status-label">Homemaker</div>
+                  <div class="emp-status-sub">Housewife / House Husband</div>
+                </div>
+                <div class="emp-status-card" onclick="selectEmpStatus(this,'student','No')">
+                  <i class="bi bi-mortarboard"></i>
+                  <div class="emp-status-label">Student</div>
+                  <div class="emp-status-sub">Education Loan</div>
+                </div>
+                <div class="emp-status-card" onclick="selectEmpStatus(this,'unemployed','No')">
+                  <i class="bi bi-person-dash"></i>
+                  <div class="emp-status-label">Unemployed</div>
+                  <div class="emp-status-sub">Currently not working</div>
+                </div>
+              </div>
+              <input type="hidden" name="self_employed"       id="selfEmployedHidden" value="" required/>
+              <input type="hidden" name="employment_status"   id="empStatusHidden"    value=""/>
+              <div id="empStatusError" class="text-danger small mt-1 d-none">
+                <i class="bi bi-exclamation-circle me-1"></i>Please select your employment status.
+              </div>
+            </div>
+
+            <!-- Advisory notice (shown for risky categories) -->
+            <div class="col-12 d-none" id="empNotice">
+              <div class="alert alert-warning d-flex gap-3 align-items-start py-3">
+                <i class="bi bi-exclamation-triangle-fill fs-5 mt-1 flex-shrink-0"></i>
+                <div id="empNoticeText" class="small"></div>
+              </div>
+            </div>
+
+            <!-- STEP B: Minimal extra fields based on selection -->
+            <div class="col-12 d-none" id="empExtraFields">
+              <div class="row g-3" id="empFieldsInner"></div>
+            </div>
+
+          </div>
+
+          <div class="d-flex justify-content-between mt-4">
+            <button type="button" class="btn btn-outline-secondary px-4" onclick="prevSection(3)">
+              <i class="bi bi-arrow-left me-2"></i>Back
+            </button>
+            <button type="button" class="btn btn-primary px-4" onclick="nextSection(3)">
+              Next: Income & Financials <i class="bi bi-arrow-right ms-2"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════ -->
+      <!-- SECTION 4: INCOME & FINANCIAL DETAILS     -->
+      <!-- ══════════════════════════════════════════ -->
+      <div class="form-section d-none" id="section-4">
+        <div class="predict-card" data-aos="fade-up">
+          <div class="form-section-title">
+            <i class="bi bi-currency-rupee me-2"></i>Section 4 — Income & Financial Details
+          </div>
+          <div class="row g-3">
+
+            <div class="col-md-6">
+              <label class="form-label">Monthly Gross Income (Rs.) <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text">Rs.</span>
+                <input type="number" name="applicant_income" class="form-control"
+                       placeholder="e.g. 50000" required min="1000" max="9999999"
+                       id="grossIncome" oninput="calculateNetIncome()"/>
+              </div>
+              <div class="form-text">Before tax deductions</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Monthly Net / Take-Home Income (Rs.) <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text">Rs.</span>
+                <input type="number" name="monthly_net_income" class="form-control"
+                       placeholder="e.g. 42000" required min="0" max="9999999"
+                       id="netIncome"/>
+              </div>
+              <div class="form-text">After tax and deductions</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Annual Income as per ITR (Rs.)</label>
+              <div class="input-group">
+                <span class="input-group-text">Rs.</span>
+                <input type="number" name="annual_income_itr" class="form-control"
+                       placeholder="e.g. 600000" min="0" max="99999999"
+                       id="itrIncome"/>
+              </div>
+              <div class="form-text">As declared in last ITR filing</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Co-applicant Monthly Income (Rs.)</label>
+              <div class="input-group">
+                <span class="input-group-text">Rs.</span>
+                <input type="number" name="coapplicant_income" class="form-control"
+                       placeholder="0 if no co-applicant" min="0" max="9999999" value="0"/>
+              </div>
+              <div class="form-text">Spouse / parent income if co-applying</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Other Monthly Income (Rs.)</label>
+              <div class="input-group">
+                <span class="input-group-text">Rs.</span>
+                <input type="number" name="other_income" class="form-control"
+                       placeholder="Rent, dividends, etc." min="0" max="9999999" value="0"/>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Existing Monthly EMIs / Loan Payments (Rs.)</label>
+              <div class="input-group">
+                <span class="input-group-text">Rs.</span>
+                <input type="number" name="existing_loan_emi" class="form-control"
+                       placeholder="0 if no existing loans" min="0" max="999999" value="0"/>
+              </div>
+              <div class="form-text">Total of all current EMIs being paid</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Credit History <span class="text-danger">*</span></label>
+              <select name="credit_history" class="form-select" required>
+                <option value="">Select</option>
+                <option value="1">Good — All loans/bills paid on time</option>
+                <option value="1">Excellent — No defaults ever</option>
+                <option value="0">Average — 1–2 late payments</option>
+                <option value="0">Poor — Multiple defaults / settlements</option>
+                <option value="0">No History — First time borrower</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Existing Assets</label>
+              <select name="existing_assets" class="form-select">
+                <option value="None">No major assets</option>
+                <option value="Vehicle">Vehicle (Car / Two-wheeler)</option>
+                <option value="Property">Property / Land</option>
+                <option value="Both">Both Property and Vehicle</option>
+                <option value="Investments">Investments (FD / Stocks / MF)</option>
+                <option value="Multiple">Multiple Assets</option>
+              </select>
+            </div>
+
+          </div>
+
+          <div class="d-flex justify-content-between mt-4">
+            <button type="button" class="btn btn-outline-secondary px-4" onclick="prevSection(4)">
+              <i class="bi bi-arrow-left me-2"></i>Back
+            </button>
+            <button type="button" class="btn btn-primary px-4" onclick="nextSection(4)">
+              Next: Loan Details <i class="bi bi-arrow-right ms-2"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════ -->
+      <!-- SECTION 5: LOAN DETAILS                   -->
+      <!-- ══════════════════════════════════════════ -->
+      <div class="form-section d-none" id="section-5">
+        <div class="predict-card" data-aos="fade-up">
+          <div class="form-section-title">
+            <i class="bi bi-bank me-2"></i>Section 5 — Loan Details
+          </div>
+          <div class="row g-3">
+
+            <div class="col-md-6">
+              <label class="form-label">Loan Type <span class="text-danger">*</span></label>
+              <select name="loan_type" class="form-select" required onchange="updateLoanFields()">
+                <option value="">Select Loan Type</option>
+                <option value="Home">Home Loan</option>
+                <option value="Personal">Personal Loan</option>
+                <option value="Car">Car / Vehicle Loan</option>
+                <option value="Education">Education Loan</option>
+                <option value="Business">Business Loan</option>
+                <option value="Gold">Gold Loan</option>
+                <option value="LAP">Loan Against Property</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Purpose of Loan <span class="text-danger">*</span></label>
+              <select name="loan_purpose" class="form-select" required id="loanPurpose">
+                <option value="">Select Purpose</option>
+                <option>Purchase new home</option>
+                <option>Home construction</option>
+                <option>Home renovation</option>
+                <option>Medical emergency</option>
+                <option>Wedding expenses</option>
+                <option>Business expansion</option>
+                <option>Education fees</option>
+                <option>Debt consolidation</option>
+                <option>Vehicle purchase</option>
+                <option>Travel</option>
+                <option>Other</option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Loan Amount Required (Rs. in thousands) <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text">Rs.K</span>
+                <input type="number" name="loan_amount" class="form-control"
+                       placeholder="e.g. 150 = Rs.1.5 Lakh"
+                       required min="10" max="100000"
+                       id="loanAmtInput" oninput="showLoanAmtDisplay()"/>
+              </div>
+              <div class="form-text" id="loanAmtDisplay">Enter amount in thousands (e.g. 150 = Rs. 1,50,000)</div>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Loan Tenure <span class="text-danger">*</span></label>
+              <select name="loan_term" class="form-select" required id="loanTerm">
+                <option value="">Select Tenure</option>
+                <option value="12">1 Year (12 months)</option>
+                <option value="24">2 Years (24 months)</option>
+                <option value="36">3 Years (36 months)</option>
+                <option value="60">5 Years (60 months)</option>
+                <option value="84">7 Years (84 months)</option>
+                <option value="120">10 Years (120 months)</option>
+                <option value="180">15 Years (180 months)</option>
+                <option value="240">20 Years (240 months)</option>
+                <option value="300">25 Years (300 months)</option>
+                <option value="360" selected>30 Years (360 months)</option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Estimated Monthly EMI</label>
+              <div class="input-group">
+                <span class="input-group-text">Rs.</span>
+                <input type="text" class="form-control" id="emiDisplay"
+                       placeholder="Auto-calculated" readonly
+                       style="background:var(--bg-card2)"/>
+              </div>
+              <div class="form-text">At approx. 8.5% p.a. interest</div>
+            </div>
+
+            <!-- Property details (shown for Home Loan) -->
+            <div id="propertyFields" class="col-12 d-none">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Property Value (Rs.)</label>
+                  <div class="input-group">
+                    <span class="input-group-text">Rs.</span>
+                    <input type="number" name="property_value" class="form-control"
+                           placeholder="Market value of property" min="0"/>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Property Type</label>
+                  <select name="property_type" class="form-select">
+                    <option value="">Select</option>
+                    <option>Flat / Apartment</option>
+                    <option>Independent House / Villa</option>
+                    <option>Plot / Land</option>
+                    <option>Commercial Property</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Vehicle details (shown for Car Loan) -->
+            <div id="vehicleFields" class="col-12 d-none">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Vehicle Make & Model</label>
+                  <input type="text" name="vehicle_model" class="form-control"
+                         placeholder="e.g. Maruti Swift ZXI"/>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Vehicle Type</label>
+                  <select name="vehicle_type" class="form-select">
+                    <option>New Vehicle</option>
+                    <option>Used / Pre-owned Vehicle</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Declaration -->
+          <div class="declaration-box mt-4">
+            <h6><i class="bi bi-shield-check me-2 text-primary"></i>Declaration</h6>
+            <p class="small text-muted mb-3">
+              I/We hereby declare that the information provided in this application is true, correct,
+              and complete to the best of my/our knowledge. I/We authorise LoanSense to verify the
+              information provided and to conduct credit checks as required. I/We understand that
+              this is a demonstration system and results are not actual credit decisions.
+            </p>
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" id="declareAccuracy" required>
+              <label class="form-check-label small" for="declareAccuracy">
+                I confirm all information provided is accurate and complete. <span class="text-danger">*</span>
+              </label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="declareConsent" required>
+              <label class="form-check-label small" for="declareConsent">
+                I consent to credit verification and data processing for this application. <span class="text-danger">*</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between mt-4">
+            <button type="button" class="btn btn-outline-secondary px-4" onclick="prevSection(5)">
+              <i class="bi bi-arrow-left me-2"></i>Back
+            </button>
+            <button type="submit" class="btn btn-primary btn-lg px-5" id="submitBtn">
+              <i class="bi bi-lightning-charge me-2"></i>
+              <span id="submitText">Submit Application & Get Prediction</span>
+              <span id="submitSpinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ══════════════════════════════════════════════════════════════
+// SECTION NAVIGATION — handles moving between form steps
+// ══════════════════════════════════════════════════════════════
+let currentSection = 1;
+const TOTAL_SECTIONS = 5;
+
+function showSection(n) {
+  for (let i = 1; i <= TOTAL_SECTIONS; i++) {
+    const sec = document.getElementById('section-' + i);
+    const ind = document.getElementById('step-indicator-' + i);
+    if (sec) sec.classList.toggle('d-none', i !== n);
+    if (ind) {
+      ind.classList.remove('active', 'completed');
+      if (i === n) ind.classList.add('active');
+      if (i < n)  ind.classList.add('completed');
+    }
+  }
+  currentSection = n;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextSection(from) {
+  if (!validateSection(from)) return;
+  showSection(from + 1);
+}
+
+function prevSection(from) {
+  showSection(from - 1);
+}
+
+function validateSection(n) {
+  let valid = true;
+  const sec = document.getElementById('section-' + n);
+  if (!sec) return true;
+
+  // Special check: employment status card in section 3
+  if (n === 3) {
+    const empVal = document.getElementById('selfEmployedHidden');
+    if (!empVal || !empVal.value) {
+      const errEl = document.getElementById('empStatusError');
+      if (errEl) errEl.classList.remove('d-none');
+      showToast('Please select your employment status to continue.', 'warning');
+      return false;
+    }
+  }
+
+  // Check all visible required fields in this section
+  const requiredFields = sec.querySelectorAll('input[required], select[required], textarea[required]');
+  requiredFields.forEach(function(el) {
+    // Skip hidden inputs (they are set programmatically)
+    if (el.type === 'hidden') return;
+    // Skip fields inside d-none parents (not visible)
+    if (el.closest('.d-none')) return;
+
+    el.classList.remove('is-invalid');
+    const val = el.value ? el.value.trim() : '';
+
+    if (!val) {
+      el.classList.add('is-invalid');
+      valid = false;
+      return;
+    }
+    // Pattern validation
+    if (el.pattern) {
+      const regex = new RegExp('^' + el.pattern + '$');
+      if (!regex.test(val)) {
+        el.classList.add('is-invalid');
+        valid = false;
+      }
+    }
+  });
+
+  if (!valid) {
+    const first = sec.querySelector('.is-invalid');
+    if (first) {
+      first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      first.focus();
+    }
+    showToast('Please fill all required fields correctly before continuing.', 'danger');
+  }
+  return valid;
+}
+
+// Remove is-invalid on user input
+document.addEventListener('input', function(e) {
+  if (e.target.classList.contains('is-invalid')) {
+    e.target.classList.remove('is-invalid');
+  }
+});
+document.addEventListener('change', function(e) {
+  if (e.target.classList.contains('is-invalid')) {
+    e.target.classList.remove('is-invalid');
+  }
+});
+
+// ── Employment Status Selection ──────────────────────────────
+const EMP_NOTICES = {
+  homemaker:  "Homemaker applicants must have a co-applicant with verifiable income. Fill co-applicant income in the next section. Loan approval depends entirely on co-applicant's income and credit score.",
+  student:    "For education loans, a co-applicant (parent/guardian) is mandatory. Fill their income in the next section. Your own income can be zero.",
+  unemployed: "Applicants who are currently unemployed face very high rejection rates. A co-applicant with strong income is required, or collateral must be provided. Fill co-applicant income carefully.",
+  retired:    "Pension income will be considered as primary income. Please enter your monthly pension in the 'Monthly Gross Income' field in the next section.",
+  agriculture:"Agricultural income is considered by some banks. Annual crop income divided by 12 should be entered as monthly income. Land documents may be required.",
+};
+
+const EMP_FIELDS = {
+  salaried:     `<div class="col-md-6"><label class="form-label">Company Name <span class="text-danger">*</span></label><input type="text" name="company_name" class="form-control" placeholder="e.g. Infosys Ltd, TCS, HDFC Bank" maxlength="150" required/></div><div class="col-md-6"><label class="form-label">Your Designation</label><input type="text" name="designation" class="form-control" placeholder="e.g. Software Engineer, Manager" maxlength="100"/></div><div class="col-md-6"><label class="form-label">Years in This Company</label><select name="years_employed" class="form-select"><option value="0.5">Less than 1 year</option><option value="1">1–2 years</option><option value="3" selected>3–5 years</option><option value="6">5–10 years</option><option value="11">10+ years</option></select></div><div class="col-md-6"><label class="form-label">Industry</label><select name="industry_sector" class="form-select"><option>IT / Software</option><option>Banking / Finance</option><option>Healthcare</option><option>Manufacturing</option><option>Retail / FMCG</option><option>Education</option><option>Telecom</option><option>Other Private</option></select></div>`,
+
+  government:   `<div class="col-md-6"><label class="form-label">Department / Organisation <span class="text-danger">*</span></label><input type="text" name="company_name" class="form-control" placeholder="e.g. Indian Railways, State Bank, Tamil Nadu Govt" maxlength="150" required/></div><div class="col-md-6"><label class="form-label">Designation</label><input type="text" name="designation" class="form-control" placeholder="e.g. Deputy Collector, Sub-Inspector" maxlength="100"/></div><div class="col-md-6"><label class="form-label">Years of Service</label><select name="years_employed" class="form-select"><option value="1">1–3 years</option><option value="4" selected>3–10 years</option><option value="11">10–20 years</option><option value="21">20+ years</option></select></div>`,
+
+  self_employed:`<div class="col-md-6"><label class="form-label">Nature of Work / Service <span class="text-danger">*</span></label><input type="text" name="company_name" class="form-control" placeholder="e.g. Graphic Designer, Tutor, Photographer" maxlength="150" required/></div><div class="col-md-6"><label class="form-label">Years in This Field</label><select name="years_employed" class="form-select"><option value="0.5">Less than 1 year</option><option value="1">1–3 years</option><option value="4" selected>3–7 years</option><option value="8">7+ years</option></select></div>`,
+
+  business:     `<div class="col-md-6"><label class="form-label">Business Name <span class="text-danger">*</span></label><input type="text" name="company_name" class="form-control" placeholder="e.g. Sri Lakshmi Textiles, Pawan Enterprises" maxlength="150" required/></div><div class="col-md-6"><label class="form-label">Type of Business</label><select name="industry_sector" class="form-select"><option>Trading / Wholesale</option><option>Retail Shop / Kirana</option><option>Restaurant / Food</option><option>Manufacturing / Production</option><option>Transport / Logistics</option><option>Construction</option><option>Export / Import</option><option>Other</option></select></div><div class="col-md-6"><label class="form-label">Years in Business</label><select name="years_employed" class="form-select"><option value="0.5">Less than 1 year</option><option value="1">1–3 years</option><option value="4" selected>3–7 years</option><option value="8">7–15 years</option><option value="16">15+ years</option></select></div>`,
+
+  professional: `<div class="col-md-6"><label class="form-label">Profession <span class="text-danger">*</span></label><select name="designation" class="form-select" required><option value="">Select</option><option>Doctor / Physician</option><option>Dentist / Surgeon</option><option>Chartered Accountant (CA)</option><option>Lawyer / Advocate</option><option>Architect</option><option>Engineer (Consulting)</option><option>Cost Accountant (CMA)</option><option>Company Secretary (CS)</option></select></div><div class="col-md-6"><label class="form-label">Clinic / Firm / Practice Name</label><input type="text" name="company_name" class="form-control" placeholder="e.g. Dr. Pawan Clinic, Pawan & Associates" maxlength="150"/></div><div class="col-md-6"><label class="form-label">Years in Practice</label><select name="years_employed" class="form-select"><option value="1">1–3 years</option><option value="4" selected>3–7 years</option><option value="8">7–15 years</option><option value="16">15+ years</option></select></div>`,
+
+  agriculture:  `<div class="col-md-6"><label class="form-label">Type of Farming</label><select name="industry_sector" class="form-select"><option>Crop Farming (Food Grains)</option><option>Horticulture / Vegetables</option><option>Dairy / Animal Husbandry</option><option>Poultry Farming</option><option>Fisheries / Aquaculture</option><option>Plantation (Tea/Coffee/Rubber)</option><option>Mixed Farming</option></select></div><div class="col-md-6"><label class="form-label">Land Owned (Acres)</label><input type="number" name="land_acres" class="form-control" placeholder="e.g. 5" min="0" step="0.5"/></div><div class="col-md-6"><label class="form-label">Do you have Kisan Credit Card (KCC)?</label><select name="kcc" class="form-select"><option value="Yes">Yes — Active KCC</option><option value="No" selected>No</option></select></div><div class="col-md-6"><label class="form-label">Land Ownership</label><select name="land_ownership" class="form-select"><option>Own (Patta) Land</option><option>Leased / Rented Land</option><option>Ancestral / Inherited</option></select></div>`,
+
+  retired:      `<div class="col-md-6"><label class="form-label">Previous Organisation</label><input type="text" name="company_name" class="form-control" placeholder="e.g. Indian Railways, State Bank" maxlength="150"/></div><div class="col-md-6"><label class="form-label">Pension Type</label><select name="pension_type" class="form-select"><option>Government / Civil Pension</option><option>Military / Defence Pension</option><option>EPF / PF Pension</option><option>NPS (National Pension Scheme)</option><option>Private Pension / Annuity</option></select></div>`,
+
+  homemaker:    `<div class="col-md-8"><div class="alert alert-info small mb-0"><i class="bi bi-info-circle me-2"></i>No work details needed. Please ensure your <strong>spouse or family member's income</strong> is entered as <strong>Co-applicant Income</strong> in the next section. That income will be used for eligibility.</div></div>`,
+
+  student:      `<div class="col-md-6"><label class="form-label">Institution / College <span class="text-danger">*</span></label><input type="text" name="company_name" class="form-control" placeholder="e.g. IIT Madras, Anna University" maxlength="150" required/></div><div class="col-md-6"><label class="form-label">Course / Programme</label><input type="text" name="designation" class="form-control" placeholder="e.g. B.Tech CSE, MBA Finance" maxlength="100"/></div><div class="col-md-6"><label class="form-label">Expected Graduation Year</label><input type="number" name="course_end_year" class="form-control" placeholder="e.g. 2027" min="2024" max="2035"/></div>`,
+
+  unemployed:   `<div class="col-md-6"><label class="form-label">Previous Employer (if any)</label><input type="text" name="company_name" class="form-control" placeholder="Last company you worked at" maxlength="150"/></div><div class="col-md-6"><label class="form-label">How long have you been unemployed?</label><select name="unemployment_duration" class="form-select"><option>Less than 3 months</option><option>3–6 months</option><option>6 months – 1 year</option><option>More than 1 year</option><option>Never employed</option></select></div><div class="col-12"><div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Enter your <strong>co-applicant income</strong> carefully in the next section — it is the primary factor for loan eligibility when applicant is unemployed.</div></div>`,
+};
+
+function selectEmpStatus(cardEl, status, selfEmpVal) {
+  // Update hidden inputs
+  document.getElementById('selfEmployedHidden').value = selfEmpVal;
+  document.getElementById('empStatusHidden').value    = status;
+
+  // Highlight selected card
+  document.querySelectorAll('.emp-status-card').forEach(c => c.classList.remove('selected'));
+  cardEl.classList.add('selected');
+  document.getElementById('empStatusError').classList.add('d-none');
+
+  // Show notice if applicable
+  const noticeEl = document.getElementById('empNotice');
+  const noticeTx = document.getElementById('empNoticeText');
+  if (EMP_NOTICES[status]) {
+    noticeTx.innerHTML = '<strong>Please note:</strong> ' + EMP_NOTICES[status];
+    noticeEl.classList.remove('d-none');
+  } else {
+    noticeEl.classList.add('d-none');
+  }
+
+  // Inject appropriate extra fields
+  const extraWrap = document.getElementById('empExtraFields');
+  const extraInner = document.getElementById('empFieldsInner');
+  if (EMP_FIELDS[status]) {
+    extraInner.innerHTML = EMP_FIELDS[status];
+    extraWrap.classList.remove('d-none');
+  } else {
+    extraWrap.classList.add('d-none');
+    extraInner.innerHTML = '';
+  }
+}
+
+// ── PAN Card Auto-Uppercase ────────────────────────────────────
+// ── PAN Card Auto-Uppercase ────────────────────────────────────
+document.querySelector('[name="pan_number"]')?.addEventListener('input', function() {
+  this.value = this.value.toUpperCase();
+});
+
+// ── Aadhaar Masking ────────────────────────────────────────────
+document.getElementById('aadhaarInput')?.addEventListener('input', function() {
+  let val = this.value.replace(/\D/g, '').substring(0, 12);
+  this.value = val.replace(/(\d{4})(\d{4})(\d{4})/, '$1 $2 $3').trim();
+});
+
+// ── DOB Age Validation ─────────────────────────────────────────
+document.getElementById('dobInput')?.addEventListener('change', function() {
+  const dob = new Date(this.value);
+  const today = new Date();
+  const age = Math.floor((today - dob) / (365.25 * 24 * 60 * 60 * 1000));
+  if (age < 18) {
+    this.classList.add('is-invalid');
+    showToast('Applicant must be at least 18 years old.', 'warning');
+  } else {
+    this.classList.remove('is-invalid');
+  }
+});
+
+// ── Net Income Auto-fill ──────────────────────────────────────
+function calculateNetIncome() {
+  const gross = parseFloat(document.getElementById('grossIncome')?.value || 0);
+  const net = Math.round(gross * 0.85);
+  const itr = Math.round(gross * 12 * 0.9);
+  if (document.getElementById('netIncome') && gross > 0)
+    document.getElementById('netIncome').value = net;
+  if (document.getElementById('itrIncome') && gross > 0)
+    document.getElementById('itrIncome').value = itr;
+}
+
+// ── Loan Amount Display ────────────────────────────────────────
+function showLoanAmtDisplay() {
+  const amt = parseFloat(document.getElementById('loanAmtInput')?.value || 0);
+  const display = document.getElementById('loanAmtDisplay');
+  if (amt > 0 && display) {
+    const rupees = amt * 1000;
+    let label = '';
+    if (rupees >= 10000000) label = `Rs. ${(rupees/10000000).toFixed(2)} Crore`;
+    else if (rupees >= 100000) label = `Rs. ${(rupees/100000).toFixed(1)} Lakh`;
+    else label = `Rs. ${rupees.toLocaleString('en-IN')}`;
+    display.textContent = '= ' + label;
+    display.className = 'form-text text-primary fw-semibold';
+    calculateEMI();
+  }
+}
+
+// ── EMI Calculator ─────────────────────────────────────────────
+function calculateEMI() {
+  const P = parseFloat(document.getElementById('loanAmtInput')?.value || 0) * 1000;
+  const tenureEl = document.getElementById('loanTerm');
+  const N = parseFloat(tenureEl?.value || 360);
+  const R = 8.5 / 12 / 100; // 8.5% annual interest rate
+  if (P > 0 && N > 0) {
+    const emi = P * R * Math.pow(1+R, N) / (Math.pow(1+R, N) - 1);
+    const display = document.getElementById('emiDisplay');
+    if (display) display.value = 'Rs. ' + Math.round(emi).toLocaleString('en-IN');
+  }
+}
+document.getElementById('loanTerm')?.addEventListener('change', calculateEMI);
+
+// ── Loan Type Conditional Fields ──────────────────────────────
+function updateLoanFields() {
+  const loanType = document.querySelector('[name="loan_type"]')?.value;
+  const propFields = document.getElementById('propertyFields');
+  const vehFields = document.getElementById('vehicleFields');
+  if (propFields) propFields.classList.toggle('d-none', loanType !== 'Home' && loanType !== 'LAP');
+  if (vehFields) vehFields.classList.toggle('d-none', loanType !== 'Car');
+}
+
+// ── Form Submit Handler ────────────────────────────────────────
+document.getElementById('predictForm')?.addEventListener('submit', function(e) {
+  const dec1 = document.getElementById('declareAccuracy');
+  const dec2 = document.getElementById('declareConsent');
+  if (!dec1?.checked || !dec2?.checked) {
+    e.preventDefault();
+    showToast('Please accept the declaration to proceed.', 'warning');
+    return;
+  }
+  document.getElementById('submitBtn').disabled = true;
+  document.getElementById('submitText').textContent = 'Processing Application...';
+  document.getElementById('submitSpinner').classList.remove('d-none');
+});
+</script>
+{% endblock %}
